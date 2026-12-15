@@ -12,7 +12,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: prepare
         run: |
           echo "${{ secrets.LAMHA_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/lamha-release.jks"
