@@ -20,11 +20,21 @@ android {
         resourceConfigurations += ['ar', 'en']
     }
 
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('LAMHA_KEYSTORE_PATH') ?: 'lamha-release.jks')
+            storePassword System.getenv('LAMHA_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('LAMHA_KEY_ALIAS')
+            keyPassword System.getenv('LAMHA_KEY_PASSWORD')
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ''
         }
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
