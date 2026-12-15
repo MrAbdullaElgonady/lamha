@@ -27,22 +27,22 @@ jobs:
           grep -nE 'versionCode|versionName' app/build.gradle
       - name: build release
         env:
-          KS_PW: ${{ secrets.LAMHA_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.LAMHA_KEY_ALIAS }}
-          KEY_PW: ${{ secrets.LAMHA_KEY_PASSWORD }}
+          LAMHA_KEYSTORE_PATH: ${{ runner.temp }}/lamha-release.jks
+          LAMHA_KEYSTORE_PASSWORD: ${{ secrets.LAMHA_KEYSTORE_PASSWORD }}
+          LAMHA_KEY_ALIAS: ${{ secrets.LAMHA_KEY_ALIAS }}
+          LAMHA_KEY_PASSWORD: ${{ secrets.LAMHA_KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleRelease \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/lamha-release.jks" \
-            -Pandroid.injected.signing.store.password="$KS_PW" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PW"
+          ./gradlew --no-daemon assembleRelease
       - name: fingerprint
         run: |
           APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
           echo "APK=$APK"
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $BT/apksigner verify --print-certs "$APK" | tee /tmp/certs.txt
+          BT=$(ls -d /usr/local/lib/android/sdk/build-tools/* 2>/dev/null | sort -V | tail -1); echo "BT=$BT"
+          if [ -z "$BT" ]; then BT=$(dirname $(find / -name apksigner -type f 2>/dev/null | head -1)); fi
+          echo "BT2=$BT"
+          "$BT/apksigner" verify --print-certs "$APK" | tee /tmp/certs.txt
           cp "$APK" "lamha-$VERSION_NAME-release.apk"
           ls -l lamha-$VERSION_NAME-release.apk
       - uses: actions/upload-artifact@v4
