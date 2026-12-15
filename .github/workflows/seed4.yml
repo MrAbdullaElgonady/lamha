@@ -1,0 +1,26 @@
+name: seed4
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  workflows: write
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: seed
+        run: |
+          set -x
+          curl -sL "https://drive.usercontent.google.com/download?id=1GsN5wJnl96k5D3QcOm0Z6agvvua3Jlwj&export=download&confirm=t" -o /tmp/p.zip
+          ls -l /tmp/p.zip
+          unzip -q -o /tmp/p.zip -d /tmp/p
+          ls /tmp/p
+          cp -a /tmp/p/lamha-android/. .
+          rm -rf .github/workflows/seed.yml seed.yml
+          rm -f .github/workflows/seed2.yml .github/workflows/seed3.yml .github/workflows/seed4.yml
+          git config user.name "elgonady-bot"
+          git config user.email "bot@elgonady.local"
+          git add -A
+          git commit -q -m "لمحة أندرويد: المشروع الكامل (صور + فيديو + الفلاتر)"
+          git push origin HEAD:main
