@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">لمحة</string>
+    <string name="flash_off">فلاش: إيقاف</string>
+    <string name="flash_auto">فلاش: تلقائي</string>
+    <string name="flash_on">فلاش: تشغيل</string>
+    <string name="torch">تورش</string>
+    <string name="grid">شبكة</string>
+    <string name="settings">إعدادات</string>
+    <string name="timer_off">مؤقت: إيقاف</string>
+    <string name="switch_camera">تبديل</string>
+    <string name="shutter">تصوير</string>
+    <string name="gallery">صوري</string>
+    <string name="favorites">المفضلة</string>
+    <string name="all_photos">الكل</string>
+    <string name="share">مشاركة</string>
+    <string name="delete">حذف</string>
+    <string name="favorite">مفضلة</string>
+    <string name="empty_gallery">لسه مفيش صور.\nصوّر أول لمحة وهتلاقيها هنا.</string>
+    <string name="no_camera_permission">محتاجين إذن الكاميرا عشان لمحة تشتغل.</string>
+    <string name="grant">اسمح بالكاميرا</string>
+    <string name="saved">اتحفظت في صور الجهاز</string>
+    <string name="save_failed">مش قادر أحفظ الصورة</string>
+    <string name="capture_failed">التصوير فشل</string>
+    <string name="camera_failed">مش قادر أفتح الكاميرا</string>
+    <string name="deleted">اتمسحت</string>
+    <string name="exposure">التعريض</string>
+    <string name="zoom">زوم</string>
+    <string name="mode_photo">صور</string>
+    <string name="mode_video">فيديو</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="resume">استكمال</string>
+    <string name="record">تسجيل</string>
+    <string name="stop">إيقاف</string>
+    <string name="video_saved">الفيديو اتحفظ في الاستوديو</string>
+    <string name="video_failed">التسجيل فشل</string>
+    <string name="mic_needed">محتاجين إذن المايك للتسجيل بالصوت</string>
+</resources>
