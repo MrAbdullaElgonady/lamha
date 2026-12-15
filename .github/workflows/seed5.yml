@@ -1,0 +1,26 @@
+name: seed5
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: seed
+        run: |
+          set -x
+          curl -sL "https://drive.usercontent.google.com/download?id=1GsN5wJnl96k5D3QcOm0Z6agvvua3Jlwj&export=download&confirm=t" -o /tmp/p.zip
+          ls -l /tmp/p.zip
+          unzip -q -o /tmp/p.zip -d /tmp/p
+          ls /tmp/p/lamha-android
+          cd /tmp/p/lamha-android
+          cp -a app gradle gradlew gradlew.bat build.gradle settings.gradle gradle.properties README.md .gitignore "$GITHUB_WORKSPACE"/
+          cd "$GITHUB_WORKSPACE"
+          ls -la
+          git config user.name "elgonady-bot"
+          git config user.email "bot@elgonady.local"
+          git add -A
+          git commit -q -m "لمحة أندرويد: المشروع الكامل (صور + فيديو + الفلاتر)"
+          git push origin HEAD:main
