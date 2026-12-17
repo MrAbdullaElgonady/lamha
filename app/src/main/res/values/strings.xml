@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">لمحة</string>
+    <string name="filters">الفلاتر</string>
     <string name="flash_off">فلاش: إيقاف</string>
     <string name="flash_auto">فلاش: تلقائي</string>
     <string name="flash_on">فلاش: تشغيل</string>
