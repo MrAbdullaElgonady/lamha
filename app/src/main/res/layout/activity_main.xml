@@ -5,13 +5,12 @@
     android:layout_height="match_parent"
     android:background="@color/bg">
 
+    <!-- المعاينة: من الحرف للحرف، من غير أي هامش أسود -->
     <com.elgonady.lamha.AspectRatioLayout
         android:id="@+id/previewBox"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:layout_marginTop="56dp"
-        android:layout_marginBottom="248dp">
+        android:layout_gravity="center">
 
         <androidx.camera.view.PreviewView
             android:id="@+id/preview"
@@ -37,6 +36,7 @@
         android:shadowRadius="18"
         android:visibility="gone" />
 
+    <!-- الشريط العلوي: الهوية يمين، أيقونات شمال -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -44,57 +44,112 @@
         android:layout_gravity="top"
         android:orientation="horizontal"
         android:gravity="center_vertical"
+        android:background="@drawable/top_scrim"
         android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="10dp">
+        android:paddingRight="14dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp">
 
-        <TextView
+        <ImageButton
             android:id="@+id/btnFlash"
-            style="@style/Pill"
-            android:text="@string/flash_off" />
+            style="@style/IconBtn"
+            android:src="@drawable/ic_flash"
+            android:contentDescription="@string/flash_off" />
 
-        <TextView
+        <ImageButton
             android:id="@+id/btnTorch"
-            style="@style/Pill"
-            android:layout_marginStart="8dp"
-            android:layout_marginLeft="8dp"
-            android:text="@string/torch" />
+            style="@style/IconBtn"
+            android:layout_marginStart="6dp"
+            android:layout_marginLeft="6dp"
+            android:src="@drawable/ic_torch"
+            android:contentDescription="@string/torch" />
 
-        <TextView
+        <ImageButton
             android:id="@+id/btnGrid"
-            style="@style/Pill"
-            android:layout_marginStart="8dp"
-            android:layout_marginLeft="8dp"
-            android:text="@string/grid" />
+            style="@style/IconBtn"
+            android:layout_marginStart="6dp"
+            android:layout_marginLeft="6dp"
+            android:src="@drawable/ic_grid"
+            android:contentDescription="@string/grid" />
 
-        <TextView
-            android:id="@+id/btnMode"
-            style="@style/Pill"
-            android:layout_marginStart="8dp"
-            android:layout_marginLeft="8dp"
-            android:text="@string/mode_video" />
+        <ImageButton
+            android:id="@+id/btnSettings"
+            style="@style/IconBtn"
+            android:layout_marginStart="6dp"
+            android:layout_marginLeft="6dp"
+            android:src="@drawable/ic_settings"
+            android:contentDescription="@string/settings" />
 
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
 
-        <TextView
-            android:id="@+id/btnSettings"
-            style="@style/Pill"
-            android:text="@string/settings" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/brand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="#FFFDF7"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginLeft="2dp"
+                android:background="@drawable/brand_dot" />
+        </LinearLayout>
     </LinearLayout>
 
+    <!-- اللوحة السفلية -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:orientation="vertical"
-        android:background="@color/scrim"
-        android:paddingTop="8dp"
-        android:paddingBottom="18dp">
+        android:background="@drawable/bottom_scrim"
+        android:paddingTop="18dp"
+        android:paddingBottom="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="2dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filters"
+                android:textColor="@color/dim"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/filterName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/accent"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <HorizontalScrollView
             android:id="@+id/filterScroll"
@@ -103,7 +158,7 @@
             android:scrollbars="none"
             android:paddingLeft="12dp"
             android:paddingRight="12dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="6dp">
 
             <LinearLayout
                 android:id="@+id/filterRow"
@@ -127,9 +182,16 @@
                 android:gravity="center_vertical">
 
                 <TextView
+                    android:id="@+id/btnMode"
+                    style="@style/Pill"
+                    android:text="@string/mode_video" />
+
+                <TextView
                     android:id="@+id/btnRatio43"
                     style="@style/Pill"
-                            android:text="٤:٣" />
+                    android:layout_marginStart="8dp"
+                    android:layout_marginLeft="8dp"
+                    android:text="٤:٣" />
 
                 <TextView
                     android:id="@+id/btnRatio169"
@@ -165,8 +227,8 @@
             android:id="@+id/exposure"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="18dp"
-            android:layout_marginRight="18dp"
+            android:layout_marginLeft="20dp"
+            android:layout_marginRight="20dp"
             android:layout_marginTop="2dp"
             android:progressTint="@color/accent"
             android:thumbTint="@color/accent"
@@ -187,8 +249,8 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingLeft="20dp"
-            android:paddingRight="20dp"
+            android:paddingLeft="22dp"
+            android:paddingRight="22dp"
             android:paddingTop="4dp">
 
             <FrameLayout
@@ -209,6 +271,8 @@
             <TextView
                 android:id="@+id/btnPause"
                 style="@style/Pill"
+                android:layout_marginStart="8dp"
+                android:layout_marginLeft="8dp"
                 android:text="@string/pause"
                 android:visibility="gone" />
 
@@ -231,10 +295,13 @@
                 android:layout_height="1dp"
                 android:layout_weight="1" />
 
-            <TextView
+            <ImageButton
                 android:id="@+id/btnSwitch"
-                style="@style/Pill"
-                android:text="@string/switch_camera" />
+                style="@style/IconBtn"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:src="@drawable/ic_switch"
+                android:contentDescription="@string/switch_camera" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

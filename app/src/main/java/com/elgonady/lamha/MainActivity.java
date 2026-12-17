@@ -24,6 +24,7 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
@@ -81,13 +82,13 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     private OverlayView overlay;
     private AspectRatioLayout previewBox;
     private TextView countdown;
-    private TextView btnFlash;
-    private TextView btnTorch;
-    private TextView btnGrid;
+    private ImageButton btnFlash;
+    private ImageButton btnTorch;
+    private ImageButton btnGrid;
     private TextView btnTimer;
     private TextView btnZoom;
-    private TextView btnSwitch;
-    private TextView btnSettings;
+    private ImageButton btnSwitch;
+    private ImageButton btnSettings;
     private TextView btnRatio43;
     private TextView btnRatio169;
     private TextView btnRatio11;
@@ -98,6 +99,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     private TextView btnPause;
     private TextView recordTimer;
     private LinearLayout filterRow;
+    private TextView filterName;
     private int filterIndex = 0;
 
     private ProcessCameraProvider cameraProvider;
@@ -178,8 +180,10 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         btnPause = findViewById(R.id.btnPause);
         recordTimer = findViewById(R.id.recordTimer);
         filterRow = findViewById(R.id.filterRow);
+        filterName = findViewById(R.id.filterName);
 
         previewView.setScaleType(PreviewView.ScaleType.FILL_CENTER);
+        SystemBars.apply(getWindow().getDecorView());
         // COMPATIBLE = TextureView، وده اللي بيسمح بتطبيق فلتر ألوان حي على المعاينة (أندرويد ١٢+)
         previewView.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
         overlay.setGridOn(gridOn);
@@ -395,7 +399,13 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             return;
         }
 
-        Preview preview = new Preview.Builder().build();
+        // دقة معاينة عالية: الافتراضي في CameraX بيبقى منخفض وبيطلع ضبابي على الشاشات الكبيرة
+        Preview preview = new Preview.Builder()
+                .setResolutionSelector(new ResolutionSelector.Builder()
+                        .setResolutionStrategy(new ResolutionStrategy(new Size(1280, 960),
+                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                        .build())
+                .build();
         preview.setSurfaceProvider(previewView.getSurfaceProvider());
 
         ImageCapture.Builder builder = new ImageCapture.Builder()
@@ -448,6 +458,12 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         applyModeUi();
 
         updateExposureRange();
+        // التعريض يبدأ متعادل كل مرة (٠) — عشان الصورة متطلعش فاتحة أو غامقة من إعداد قديم
+        try {
+            camera.getCameraControl().setExposureCompensationIndex(0);
+            updateExposureRange();
+        } catch (Exception ignored) {
+        }
         setZoom(1f, true);
         updateZoomUi();
         applyPreviewFilter();
@@ -481,13 +497,15 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     }
 
     private void updateFlashUi() {
+        int label;
         if (flashMode == ImageCapture.FLASH_MODE_AUTO) {
-            btnFlash.setText(R.string.flash_auto);
+            label = R.string.flash_auto;
         } else if (flashMode == ImageCapture.FLASH_MODE_ON) {
-            btnFlash.setText(R.string.flash_on);
+            label = R.string.flash_on;
         } else {
-            btnFlash.setText(R.string.flash_off);
+            label = R.string.flash_off;
         }
+        btnFlash.setContentDescription(getString(label));
         btnFlash.setSelected(flashMode != ImageCapture.FLASH_MODE_OFF);
     }
 
@@ -582,16 +600,12 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         }
     }
 
+    /**
+     * المعاينة بتملأ الشاشة كلها (center-crop) — مفيش أشرطة سودة.
+     * النسبة بتتحكم في الصورة المحفوظة بس، مش في مقاس المعاينة.
+     */
     private void applyAspect() {
-        float aspect;
-        if ("16:9".equals(ratioKey)) {
-            aspect = 9f / 16f;
-        } else if ("1:1".equals(ratioKey)) {
-            aspect = 1f;
-        } else {
-            aspect = 3f / 4f;
-        }
-        previewBox.setAspect(aspect);
+        previewBox.setAspect(0f);
     }
 
     private void setRatio(String key) {
@@ -640,7 +654,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             chip.setBackgroundResource(R.drawable.pill_selector);
             chip.setTextColor(androidx.core.content.ContextCompat.getColorStateList(this, R.color.pill_text));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, dp(34));
+                    LinearLayout.LayoutParams.WRAP_CONTENT, dp(40));
             params.setMarginEnd(dp(8));
             chip.setLayoutParams(params);
             chip.setSelected(i == filterIndex);
@@ -656,6 +670,9 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
 
     private void selectFilter(int index) {
         filterIndex = index;
+        if (filterName != null) {
+            filterName.setText(Filters.ALL[index].name);
+        }
         for (int i = 0; i < filterRow.getChildCount(); i++) {
             View child = filterRow.getChildAt(i);
             child.setSelected(i == index);
@@ -666,16 +683,29 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     private void applyPreviewFilter() {
         Filters.Filter filter = Filters.ALL[filterIndex];
         overlay.setFilter(filter.tintColor, filter.tintAlpha, filter.grain, filter.vignette, filter.fade);
+        ColorMatrixColorFilter cm = filterIndex == 0 ? null : new ColorMatrixColorFilter(filter.matrix);
+        boolean applied = false;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                if (filterIndex == 0) {
-                    previewView.setRenderEffect(null);
+                previewView.setRenderEffect(cm == null ? null
+                        : android.graphics.RenderEffect.createColorFilterEffect(cm));
+                applied = true;
+            } catch (Throwable ignored) {
+                // بعض الأجهزة مش بتدعم RenderEffect على المعاينة — بنجرّب مسار الـTextureView
+            }
+        }
+        if (!applied) {
+            // أندرويد ١١ وأقدم: بنركّب الفلتر على طبقة الـTextureView نفسها
+            try {
+                if (cm == null) {
+                    previewView.setLayerType(View.LAYER_TYPE_NONE, null);
                 } else {
-                    previewView.setRenderEffect(android.graphics.RenderEffect.createColorFilterEffect(
-                            new ColorMatrixColorFilter(filter.matrix)));
+                    android.graphics.Paint layerPaint = new android.graphics.Paint();
+                    layerPaint.setColorFilter(cm);
+                    previewView.setLayerType(View.LAYER_TYPE_HARDWARE, layerPaint);
                 }
             } catch (Throwable ignored) {
-                // بعض الأجهزة مش بتدعم RenderEffect على المعاينة — طبقات اللون والحبيبات بتفضل شغالة
+                // لو مش مدعوم، المعاينة بتفضل زي ما هي — الصورة المحفوظة بتفضل بالفلاتر
             }
         }
     }
