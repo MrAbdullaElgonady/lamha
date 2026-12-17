@@ -7,7 +7,8 @@ import android.widget.FrameLayout;
 /** إطار بيثبت نفسه على نسبة أبعاد معيّنة (عرض/طول) جوه المساحة المتاحة. */
 public class AspectRatioLayout extends FrameLayout {
 
-    private float aspect = 3f / 4f;
+    /** 0 = يملأ المساحة المتاحة (المعاينة full-bleed). */
+    private float aspect = 0f;
 
     public AspectRatioLayout(Context context) {
         super(context);
@@ -21,9 +22,9 @@ public class AspectRatioLayout extends FrameLayout {
         super(context, attrs, defStyleAttr);
     }
 
-    /** aspect = العرض ÷ الطول (٠.٧٥ لـ ٤:٣ بالطول، ٠.٥٦٢٥ لـ ١٦:٩، ١ لـ ١:١). */
+    /** aspect = العرض ÷ الطول (٠.٧٥ لـ ٤:٣ بالطول، ٠.٥٦٢٥ لـ ١٦:٩، ١ لـ ١:١، ٠ = يملأ الشاشة). */
     public void setAspect(float aspect) {
-        if (aspect > 0 && Math.abs(aspect - this.aspect) > 0.0001f) {
+        if (aspect >= 0 && Math.abs(aspect - this.aspect) > 0.0001f) {
             this.aspect = aspect;
             requestLayout();
         }

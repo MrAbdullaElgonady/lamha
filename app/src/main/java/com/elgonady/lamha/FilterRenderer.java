@@ -64,8 +64,14 @@ public final class FilterRenderer {
 
         if (filter.grain > 0f) {
             Paint grainPaint = new Paint();
-            grainPaint.setShader(new android.graphics.BitmapShader(noise(),
-                    Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
+            android.graphics.BitmapShader grainShader = new android.graphics.BitmapShader(noise(),
+                    Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+            // حجم الحبيبات يتحجّم مع الصورة — نفس قاعدة نسخة الويب (المعاينة = المحفوظة)
+            float grainScale = Math.max(1f, Math.max(width, height) / 720f);
+            android.graphics.Matrix grainMatrix = new android.graphics.Matrix();
+            grainMatrix.setScale(grainScale, grainScale);
+            grainShader.setLocalMatrix(grainMatrix);
+            grainPaint.setShader(grainShader);
             grainPaint.setAlpha(Math.max(0, Math.min(255, (int) (255 * Math.min(0.8f, filter.grain * 0.55f)))));
             grainPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.OVERLAY));
             canvas.drawRect(0, 0, width, height, grainPaint);
