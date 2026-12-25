@@ -82,6 +82,11 @@ public class ScreenRenderTest {
                 + " top=" + top.getHeight() + " bottom=" + bottom.getHeight()
                 + " previewBottom=" + preview.getBottom());
 
+        TextView tTimer = root.findViewById(R.id.btnTimer);
+        if (tTimer != null) tTimer.setText(activity.getString(R.string.timer_on, MainActivity.arNum(10)));
+        TextView tZoom = root.findViewById(R.id.btnZoom);
+        if (tZoom != null) tZoom.setText(MainActivity.arNum(String.format(java.util.Locale.US, "%.1f", 1.0f)) + "×");
+
         SystemBars.apply(root);
         // نحاكي شرائط النظام: ٢٤dp فوق و٢٤dp تحت (شريط تنقّل إيماءات)
         androidx.core.view.WindowInsetsCompat simInsets = new androidx.core.view.WindowInsetsCompat.Builder()

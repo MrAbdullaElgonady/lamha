@@ -41,7 +41,7 @@ public final class MediaStoreHelper {
 
     /** يحفظ صورة في استوديو الصور جوه ألبوم «لمحة». بيرجع الـUri أو null. */
     public static Uri saveImage(Context context, Bitmap bitmap, Prefs prefs) {
-        String name = "LAMHA_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date()) + ".jpg";
+        String name = "لمحة_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date()) + ".jpg";
         String base = prefs.isDcim() ? Environment.DIRECTORY_DCIM : Environment.DIRECTORY_PICTURES;
         try {
             ContentValues values = new ContentValues();
@@ -170,7 +170,7 @@ public final class MediaStoreHelper {
             if (!dir.exists() && !dir.mkdirs()) {
                 return false;
             }
-            String name = "LAMHA_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date()) + ".jpg";
+            String name = "لمحة_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date()) + ".jpg";
             File file = new File(dir, name);
             FileOutputStream out = new FileOutputStream(file);
             try {

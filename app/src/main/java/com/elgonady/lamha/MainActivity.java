@@ -563,7 +563,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     }
 
     private void updateZoomUi() {
-        btnZoom.setText(String.format(Locale.US, "%.1f×", zoomRatio));
+        btnZoom.setText(arNum(String.format(Locale.US, "%.1f", zoomRatio)) + "×");
     }
 
     private void updateExposureRange() {
@@ -631,12 +631,26 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             btnTimer.setText(R.string.timer_off);
             btnTimer.setSelected(false);
         } else {
-            btnTimer.setText("مؤقت: " + timerSeconds + "ث");
+            btnTimer.setText(getString(R.string.timer_on, arNum(timerSeconds)));
             btnTimer.setSelected(true);
         }
     }
 
     /* ------------------------- الفلاتر ------------------------- */
+
+    /** أرقام عربية-هندية في الواجهة كلها */
+    static String arNum(Object v) {
+        String s = String.valueOf(v);
+        final char[] d = {'٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'};
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '0' && c <= '9') b.append(d[c - '0']);
+            else if (c == '.') b.append('٫');
+            else b.append(c);
+        }
+        return b.toString();
+    }
 
     private int dp(int value) {
         return Math.round(getResources().getDisplayMetrics().density * value);
@@ -1026,7 +1040,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         final String[] items = new String[]{
                 "مكان الحفظ: " + (prefs.isDcim() ? "DCIM/لمحة" : "Pictures/لمحة"),
                 "الدقة: " + (prefs.isHighRes() ? "أعلى دقة" : "متوسطة"),
-                "جودة JPEG: " + prefs.getQuality() + "%",
+                "جودة الصورة: " + arNum(prefs.getQuality()) + "٪",
                 "صوت الشاتر: " + (prefs.isShutterSound() ? "مفعّل" : "مكتوم")
         };
 
@@ -1079,11 +1093,11 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             }
         } else if (requestCode == REQ_MIC) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                toast("تم إذن المايك — دوس تسجيل");
+                toast("الإذن اتفعّل — دوس تسجيل");
             }
         } else if (requestCode == REQ_STORAGE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                toast("تم الإذن — دوس تصوير تاني");
+                toast("الإذن اتفعّل — دوس تصوير تاني");
             }
         }
     }

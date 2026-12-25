@@ -54,7 +54,7 @@
             android:id="@+id/btnFlash"
             style="@style/IconBtn"
             android:src="@drawable/ic_flash"
-            android:contentDescription="@string/flash_off" />
+            android:contentDescription="@string/flash_action" />
 
         <ImageButton
             android:id="@+id/btnTorch"
@@ -62,7 +62,7 @@
             android:layout_marginStart="6dp"
             android:layout_marginLeft="6dp"
             android:src="@drawable/ic_torch"
-            android:contentDescription="@string/torch" />
+            android:contentDescription="@string/torch_action" />
 
         <ImageButton
             android:id="@+id/btnGrid"
@@ -70,7 +70,7 @@
             android:layout_marginStart="6dp"
             android:layout_marginLeft="6dp"
             android:src="@drawable/ic_grid"
-            android:contentDescription="@string/grid" />
+            android:contentDescription="@string/grid_action" />
 
         <ImageButton
             android:id="@+id/btnSettings"
