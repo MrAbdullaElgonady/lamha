@@ -39,5 +39,9 @@
     <string name="stop">إيقاف</string>
     <string name="video_saved">الفيديو اتحفظ في الاستوديو</string>
     <string name="video_failed">التسجيل فشل</string>
+    <string name="update_title">فيه نسخة جديدة من لمحة</string>
+    <string name="update_now">حدّث دلوقتي</string>
+    <string name="update_later">بعدين</string>
+    <string name="update_forced_title">لازم تحدّث لمحة عشان تكمّل</string>
     <string name="mic_needed">محتاجين إذن المايك للتسجيل بالصوت</string>
 </resources>

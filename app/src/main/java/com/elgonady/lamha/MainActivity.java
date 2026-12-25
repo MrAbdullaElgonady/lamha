@@ -2,6 +2,10 @@ package com.elgonady.lamha;
 
 import android.Manifest;
 import android.content.ContentValues;
+import android.app.Dialog;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -156,6 +160,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         } else {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
         }
+        scheduleUpdateCheck();
     }
 
     private void bindViews() {
@@ -1100,6 +1105,106 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
                 toast("الإذن اتفعّل — دوس تصوير تاني");
             }
         }
+    }
+
+    /* ------------------------- إشعار التحديث ------------------------- */
+
+    private void scheduleUpdateCheck() {
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                checkForUpdate();
+            }
+        }, 4000);
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                checkForUpdate();
+            }
+        }, 12L * 60 * 60 * 1000);
+    }
+
+    private String currentVersionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "0";
+        }
+    }
+
+    private void checkForUpdate() {
+        UpdateChecker.check(new UpdateChecker.Callback() {
+            @Override
+            public void onResult(UpdateChecker.Info info) {
+                if (info == null || info.url == null || isFinishing()) {
+                    return;
+                }
+                String current = currentVersionName();
+                boolean forced = info.minSupported != null && !info.minSupported.isEmpty()
+                        && UpdateChecker.compare(current, info.minSupported) < 0;
+                long until = prefs.getUpdateDeferUntil();
+                int count = prefs.getUpdateDeferCount();
+                boolean deferred = until > System.currentTimeMillis() && count < 3;
+                if (!forced && deferred) {
+                    return;
+                }
+                if (UpdateChecker.compare(info.version, current) <= 0) {
+                    return;
+                }
+                showUpdateSheet(info, forced);
+            }
+        });
+    }
+
+    private void showUpdateSheet(final UpdateChecker.Info info, final boolean forced) {
+        final Dialog dialog = new Dialog(this, R.style.SheetDialog);
+        dialog.setContentView(R.layout.sheet_update);
+        TextView title = dialog.findViewById(R.id.updateTitle);
+        TextView notes = dialog.findViewById(R.id.updateNotes);
+        View later = dialog.findViewById(R.id.btnUpdateLater);
+        if (title != null && forced) {
+            title.setText(R.string.update_forced_title);
+        }
+        if (notes != null) {
+            if (info.notes != null && !info.notes.isEmpty()) {
+                notes.setText(info.notes);
+                notes.setVisibility(View.VISIBLE);
+            } else {
+                notes.setVisibility(View.GONE);
+            }
+        }
+        if (later != null) {
+            later.setVisibility(forced ? View.GONE : View.VISIBLE);
+        }
+        dialog.findViewById(R.id.btnUpdateNow).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                prefs.setUpdateDeferUntil(0L);
+                prefs.setUpdateDeferCount(0);
+                dialog.dismiss();
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(info.url)));
+                } catch (Exception e) {
+                    toast(getString(R.string.update_now));
+                }
+            }
+        });
+        if (later != null) {
+            later.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    prefs.setUpdateDeferUntil(System.currentTimeMillis() + 3L * 24 * 60 * 60 * 1000);
+                    prefs.setUpdateDeferCount(prefs.getUpdateDeferCount() + 1);
+                    dialog.dismiss();
+                }
+            });
+        }
+        Window w = dialog.getWindow();
+        if (w != null) {
+            w.setGravity(Gravity.BOTTOM);
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
     }
 
     private void toast(String message) {

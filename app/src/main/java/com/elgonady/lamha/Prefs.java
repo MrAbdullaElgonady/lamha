@@ -15,6 +15,8 @@ public class Prefs {
     private static final String KEY_QUALITY = "quality";
     private static final String KEY_SOUND = "shutter_sound";
     private static final String KEY_FAVS = "favorites";
+    private static final String KEY_UPD_UNTIL = "upd_until";
+    private static final String KEY_UPD_COUNT = "upd_count";
 
     public static final String ALBUM = "لمحة";
 
@@ -54,6 +56,24 @@ public class Prefs {
 
     public void setShutterSound(boolean value) {
         sp.edit().putBoolean(KEY_SOUND, value).apply();
+    }
+
+    /** لحد إمتى التحديث متأجل (ملي ثانية)، صفر = مش متأجل. */
+    public long getUpdateDeferUntil() {
+        return sp.getLong(KEY_UPD_UNTIL, 0L);
+    }
+
+    public void setUpdateDeferUntil(long value) {
+        sp.edit().putLong(KEY_UPD_UNTIL, value).apply();
+    }
+
+    /** كام مرة المستخدم قال «بعدين» — بعد تلاتة بيظهر تاني مهما كان. */
+    public int getUpdateDeferCount() {
+        return sp.getInt(KEY_UPD_COUNT, 0);
+    }
+
+    public void setUpdateDeferCount(int value) {
+        sp.edit().putInt(KEY_UPD_COUNT, value).apply();
     }
 
     public Set<String> getFavorites() {
