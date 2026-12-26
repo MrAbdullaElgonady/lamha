@@ -130,7 +130,7 @@ public class UpdateChecker {
             String link = android.optString("url", "");
             String digest = normSha(android.optString("sha256", ""));
             String version = android.optString("versionName", android.optString("version", "")).trim();
-            if (digest == null || version.isEmpty() || !allowedHost(link)) return null;
+            if (digest == null || version.isEmpty() || !siteHost(link)) return null;
             Info info = new Info();
             info.version = version;
             info.build = android.optInt("versionCode", 0);
@@ -163,6 +163,20 @@ public class UpdateChecker {
         }
         reader.close();
         return sb.toString();
+    }
+
+    /** لينك التحديث اللي جاي من ملف الموقع لازم يكون على elgonady.com نفسه — أي دومين تاني يترفض. */
+    private static boolean siteHost(String link) {
+        try {
+            java.net.URI u = java.net.URI.create(link);
+            if (!"https".equals(u.getScheme())) return false;
+            String host = u.getHost();
+            if (host == null) return false;
+            host = host.toLowerCase();
+            return host.equals("elgonady.com") || host.equals("www.elgonady.com");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** لينك التحميل لازم يكون من جيت هاب نفسه */
