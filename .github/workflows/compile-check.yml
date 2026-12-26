@@ -1,0 +1,30 @@
+name: Compile check (no publish)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lamha:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compile debug (no release, no upload)
+        run: |
+          chmod +x ./gradlew
+          set +e
+          ./gradlew --no-daemon assembleDebug --stacktrace 2>&1 | tee /tmp/b.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            grep -nE "^e: |error:" /tmp/b.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
+          echo "COMPILE_OK"
