@@ -38,6 +38,8 @@ public class UpdateChecker {
     private static final String RELEASES =
             "https://api.github.com/repos/MrAbdullaElgonady/lamha/releases?per_page=20";
     private static final String TAG_PREFIX = "lamha-v";
+    /** ملف إصدارات الموقع — بيتقرا الأول، والتحديث منه بس لو فيه بصمة sha256 ولينك من elgonady.com. */
+    private static final String SITE = "https://elgonady.com/downloads/lamha-version.json";
     private static final int TIMEOUT_MS = 6000;
 
     private static final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -60,6 +62,8 @@ public class UpdateChecker {
     }
 
     private static Info fetch() {
+        Info site = fetchSite();
+        if (site != null) return site;
         HttpURLConnection conn = null;
         try {
             URL url = new URL(RELEASES);
@@ -108,6 +112,59 @@ public class UpdateChecker {
         }
     }
 
+    /** ملف إصدارات الموقع الأول: بنقبله بس لو فيه بصمة sha256 ولينك من elgonady.com. */
+    private static Info fetchSite() {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(SITE + "?t=" + System.currentTimeMillis());
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(TIMEOUT_MS);
+            conn.setReadTimeout(TIMEOUT_MS);
+            conn.setRequestMethod("GET");
+            conn.setUseCaches(false);
+            conn.setRequestProperty("Cache-Control", "no-cache");
+            if (conn.getResponseCode() != 200) return null;
+            JSONObject root = new JSONObject(readAll(conn.getInputStream()));
+            JSONObject android = root.optJSONObject("android");
+            if (android == null) return null;
+            String link = android.optString("url", "");
+            String digest = normSha(android.optString("sha256", ""));
+            String version = android.optString("versionName", android.optString("version", "")).trim();
+            if (digest == null || version.isEmpty() || !allowedHost(link)) return null;
+            Info info = new Info();
+            info.version = version;
+            info.build = android.optInt("versionCode", 0);
+            info.url = link;
+            info.digest = digest;
+            info.notes = "";
+            return info;
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    /** بياخد "sha256:abc…" أو "abc…" وبيرجع ٦٤ حرف hex صغيرة، أو null لو مش صالحة. */
+    private static String normSha(String v) {
+        if (v == null) return null;
+        String s = v.trim().toLowerCase(java.util.Locale.US);
+        if (s.startsWith("sha256:")) s = s.substring(7);
+        return s.matches("[0-9a-f]{64}") ? s : null;
+    }
+
+    private static String readAll(InputStream in) throws Exception {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(in, "UTF-8"));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) {
+            sb.append(line);
+            if (sb.length() > 16384) break;
+        }
+        reader.close();
+        return sb.toString();
+    }
+
     /** لينك التحميل لازم يكون من جيت هاب نفسه */
     private static boolean allowedHost(String link) {
         try {
@@ -117,7 +174,8 @@ public class UpdateChecker {
             if (host == null) return false;
             host = host.toLowerCase();
             return host.equals("github.com") || host.equals("objects.githubusercontent.com")
-                    || host.endsWith(".githubusercontent.com");
+                    || host.endsWith(".githubusercontent.com")
+                    || host.equals("elgonady.com") || host.equals("www.elgonady.com");
         } catch (Exception e) {
             return false;
         }
